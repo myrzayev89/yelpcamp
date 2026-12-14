@@ -1,0 +1,27 @@
+/* Hero Header */
+.hero-header {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('../images/header.jpg');
+  background-size: cover;
+  background-position: center;
+  height: 400px;
+}
+
+/* Kart şəkilləri eyni hündürlükdə qalsın deyə */
+.camp-card-img {
+  height: 200px;
+  object-fit: cover;
+}
+
+/* Kartların üzərinə gələndə səliqəli animasiya */
+.custom-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.custom-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.active {
+  font-weight: 700;
+}
