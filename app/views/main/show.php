@@ -8,6 +8,8 @@
  * @var array $reviews    rəylər (username ilə)
  * @var array $rating     ['count' => rəy sayı, 'avg' => orta ulduz]
  * @var array $amenities  imkanlar (Wi-Fi, Tonqal yeri...)
+ * @var array|null $user  giriş edən istifadəçi (qonaqdırsa null)
+ * @var bool $hasReview   istifadəçi bu kampa artıq rəy yazıbmı
  */
 ?>
 <div class="row g-4">
@@ -49,13 +51,16 @@
 
         <!-- Rəylər (Reviews) Bölməsi -->
         <div class="card shadow-sm">
-            <div class="card-header">
-                <!-- Rəy yaz düyməsi (forma hələ yoxdur) -->
-                <div class="text-end">
-                    <button class="btn text-white" style="background-color: #dc3545">
-                        Rəy yaz
-                    </button>
-                </div>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Rəylər</span>
+                <!-- Rəy yaz: giriş edibsə rəy pəncərəsi, etməyibsə giriş pəncərəsi açılır -->
+                <?php if (!$user): ?>
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#loginModal">Rəy yaz</button>
+                <?php elseif (!$hasReview): ?>
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#reviewModal">Rəy yaz</button>
+                <?php else: ?>
+                    <span class="small text-muted">Siz bu düşərgəyə rəy yazmısınız</span>
+                <?php endif; ?>
             </div>
             <div class="card-body">
                 <?php if (!$reviews): ?>
@@ -81,6 +86,12 @@
                                 <span class="text-muted"><?= time_ago($review['created_at']); ?></span>
                             </div>
                         </div>
+                        <?php // Öz rəyi hələ dərc olunmayıbsa — yalnız ona görünən qeyd ?>
+                        <?php if ($review['status'] === 'pending'): ?>
+                            <span class="badge bg-warning text-dark mb-1">Admin təsdiqini gözləyir — başqaları hələ görmür</span>
+                        <?php elseif ($review['status'] === 'rejected'): ?>
+                            <span class="badge bg-secondary mb-1">Rədd edilib — yalnız siz görürsünüz</span>
+                        <?php endif; ?>
                         <p class="mb-0 small text-secondary">
                             <?= nl2br(h($review['body'])); ?>
                         </p>
@@ -157,3 +168,39 @@
         </div>
     </div>
 </div>
+<?php if ($user && !$hasReview): ?>
+    <!-- Rəy yaz pəncərəsi (Review Modal) — rəy admin təsdiqindən sonra dərc olunur -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold" id="reviewModalTitle">Rəy bildir</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Bağla"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="review/add" method="post">
+                        <?= csrf_field(); ?>
+                        <input type="hidden" name="campground_id" value="<?= (int) $campground->id; ?>">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Qiymətləndirmə (Ulduz)</label>
+                            <select name="rating" class="form-select">
+                                <?php for ($i = 5; $i >= 1; $i--): ?>
+                                    <option value="<?= $i; ?>" <?= old('rating', '5') == $i ? 'selected' : ''; ?>>
+                                        <?= str_repeat('⭐', $i); ?> (<?= $i; ?> Ulduz)
+                                    </option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Rəyiniz</label>
+                            <textarea name="body" class="form-control" rows="4" placeholder="Təcrübənizi bölüşün..."
+                                required minlength="10" maxlength="2000"><?= old('body'); ?></textarea>
+                        </div>
+                        <p class="small text-muted"><i class="bi bi-info-circle me-1"></i>Rəyiniz admin yoxlayandan sonra dərc olunacaq.</p>
+                        <button type="submit" class="btn btn-danger w-100 py-2 fw-semibold">Rəyi göndər</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>

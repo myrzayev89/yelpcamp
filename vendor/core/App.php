@@ -13,6 +13,12 @@ class App
 
     public function __construct()
     {
+        // Sessiyanı başladırıq (giriş edən istifadəçi, bildirişlər, CSRF token burada saxlanır)
+        if (session_status() === PHP_SESSION_NONE) {
+            // Ayrıca ad: eyni serverdəki başqa saytların sessiyası ilə qarışmasın
+            session_name('YELPCAMP');
+            session_start();
+        }
         // Brauzerdə yazılan ünvanı götürürük və kənarlardakı "/" işarələrini silirik
         $query = trim(urldecode($_SERVER['QUERY_STRING']), '/');
         // Səhvləri tutan sinfi işə salırıq

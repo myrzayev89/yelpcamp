@@ -1,0 +1,21 @@
+/* Admin panel: sol menyu */
+@media (min-width: 992px) {
+  .admin-sidebar {
+    min-height: calc(100vh - 56px);
+  }
+}
+.admin-sidebar .nav-link.active {
+  background-color: #dc3545;
+  color: #fff;
+}
+.admin-sidebar .nav-link:not(.active):hover {
+  background-color: #f8f9fa;
+}
+
+/* Cədvəldəki kiçik şəkil */
+.admin-thumb {
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+}

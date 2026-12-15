@@ -63,3 +63,91 @@ function stars($rating): string
     }
     return $out;
 }
+
+// ---------- Yönləndirmə, bildirişlər, giriş ----------
+
+// Başqa ünvana yönləndirir. $url verilməyibsə — gəldiyi səhifəyə (yoxdursa əsas səhifəyə)
+function redirect(string $url = ''): never
+{
+    if ($url === '') {
+        $url = $_SERVER['HTTP_REFERER'] ?? PATH;
+    } elseif (!preg_match('#^https?://#', $url)) {
+        // Nisbi ünvan: "user/cabinet" → "http://yelpcamp.loc/user/cabinet"
+        $url = PATH . ltrim($url, '/');
+    }
+    header("Location: {$url}");
+    exit;
+}
+
+// Sorğu POST-dursa true
+function is_post(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+}
+
+// Bir dəfəlik bildiriş yazır ($type: success, danger, warning, info) — növbəti səhifədə göstərilir
+function flash(string $type, string|array $message): void
+{
+    foreach ((array) $message as $m) {
+        $_SESSION['flash'][] = ['type' => $type, 'message' => $m];
+    }
+}
+
+// Bildirişləri götürür və sessiyadan silir
+function get_flash(): array
+{
+    $list = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $list;
+}
+
+// Formanın köhnə dəyəri (səhv olanda yazılanlar itməsin): old('email')
+function old(string $name, string $default = ''): string
+{
+    return h($_SESSION['old'][$name] ?? $default);
+}
+
+// Giriş edən istifadəçi (massiv) və ya null
+function auth_user(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+// Giriş edən istifadəçi admindirsə true
+function is_admin(): bool
+{
+    return (auth_user()['role'] ?? '') === 'admin';
+}
+
+// ---------- CSRF qoruması (başqa saytdan saxta forma göndərilməsin) ----------
+
+// Sessiyadakı token (yoxdursa yaradır)
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+// Formanın içinə qoyulan gizli sahə
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_token" value="' . csrf_token() . '">';
+}
+
+// Formadan gələn token düzgündürmü
+function csrf_check(): bool
+{
+    return hash_equals(csrf_token(), (string) ($_POST['_token'] ?? $_GET['_token'] ?? ''));
+}
+
+// Mətndən ünvan üçün slug: "Şahdağ Düşərgəsi" → "sahdag-dusergesi"
+function slugify(string $text): string
+{
+    $map = ['ə' => 'e', 'Ə' => 'e', 'ı' => 'i', 'I' => 'i', 'İ' => 'i', 'ş' => 's', 'Ş' => 's', 'ç' => 'c', 'Ç' => 'c',
+            'ğ' => 'g', 'Ğ' => 'g', 'ö' => 'o', 'Ö' => 'o', 'ü' => 'u', 'Ü' => 'u'];
+    $text = mb_strtolower(strtr($text, $map));
+    $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+    return trim($text, '-') ?: 'kamp';
+}
