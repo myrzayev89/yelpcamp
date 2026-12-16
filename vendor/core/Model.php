@@ -27,7 +27,7 @@ abstract class Model
     {
         foreach ($this->attributes as $name => $value) {
             if (isset($data[$name])) {
-                $this->attributes[$name] = is_string($data[$name]) ? trim($data[$name]) : $data[$name];
+                $this->attributes[$name] = \is_string($data[$name]) ? trim($data[$name]) : $data[$name];
             }
         }
     }
