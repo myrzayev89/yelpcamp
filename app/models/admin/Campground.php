@@ -45,25 +45,66 @@ class Campground extends Model
     protected const IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
     protected const IMAGE_MAX = 2 * 1024 * 1024;
 
-    protected function where(string $q): array
+    // Düşərgənin statusu → [ad, nişan rəngi] (rəylərdəki kimi)
+    public const STATUSES = [
+        'pending' => ['Təsdiq gözləyir', 'bg-warning text-dark'],
+        'approved' => ['Dərc olunub', 'bg-success'],
+        'rejected' => ['Rədd edilib', 'bg-secondary'],
+    ];
+
+    // Axtarış (ad / yer), istəyə görə istifadəçi (?user_id=3) və status (?status=pending) filtri
+    protected function where(string $q, int $userId = 0, string $status = ''): array
     {
-        if ($q === '') return ['', []];
-        $like = '%' . addcslashes($q, '%_\\') . '%';
-        return ['WHERE c.title LIKE ? OR c.location LIKE ?', [$like, $like]];
+        $conds = [];
+        $params = [];
+        if (isset(self::STATUSES[$status])) {
+            $conds[] = 'c.status = ?';
+            $params[] = $status;
+        }
+        if ($q !== '') {
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $conds[] = '(c.title LIKE ? OR c.location LIKE ?)';
+            array_push($params, $like, $like);
+        }
+        if ($userId) {
+            $conds[] = 'c.user_id = ?';
+            $params[] = $userId;
+        }
+        return [$conds ? 'WHERE ' . implode(' AND ', $conds) : '', $params];
     }
 
-    public function count(string $q): int
+    public function count(string $q, int $userId = 0, string $status = ''): int
     {
-        [$where, $params] = $this->where($q);
+        [$where, $params] = $this->where($q, $userId, $status);
         return (int) R::getCell("SELECT COUNT(*) FROM campgrounds c {$where}", $params);
     }
 
-    // Siyahı: müəllif, rəy sayı (hamısı və gözləyən)
-    public function getList(string $q, int $start, int $perPage): array
+    // Statuslar üzrə say (siyahının üstündəki tablar üçün): ['pending' => 2, ...]
+    public function countByStatus(): array
     {
-        [$where, $params] = $this->where($q);
+        $counts = array_fill_keys(array_keys(self::STATUSES), 0);
+        foreach (R::getAll('SELECT status, COUNT(*) AS cnt FROM campgrounds GROUP BY status') as $row) {
+            $counts[$row['status']] = (int) $row['cnt'];
+        }
+        return $counts;
+    }
+
+    // Təsdiq / rədd: düşərgə tapılıbsa true
+    public function setStatus(int $id, string $status): bool
+    {
+        if (!isset(self::STATUSES[$status]) || !$this->find($id)) {
+            return false;
+        }
+        R::exec('UPDATE campgrounds SET status = ? WHERE id = ?', [$status, $id]);
+        return true;
+    }
+
+    // Siyahı: müəllif, status, rəy sayı (hamısı və gözləyən)
+    public function getList(string $q, int $start, int $perPage, int $userId = 0, string $status = ''): array
+    {
+        [$where, $params] = $this->where($q, $userId, $status);
         return R::getAll(
-            "SELECT c.id, c.title, c.slug, c.image, c.price, c.location, c.created_at, u.username,
+            "SELECT c.id, c.title, c.slug, c.image, c.price, c.location, c.status, c.created_at, u.username,
                     (SELECT COUNT(*) FROM reviews r WHERE r.campground_id = c.id AND r.status = 'approved') AS reviews_count,
                     (SELECT COUNT(*) FROM reviews r WHERE r.campground_id = c.id AND r.status = 'pending') AS pending_count
              FROM campgrounds c
@@ -78,6 +119,18 @@ class Campground extends Model
     public function find(int $id): ?array
     {
         return R::getRow('SELECT * FROM campgrounds WHERE id = ?', [$id]) ?: null;
+    }
+
+    // Formadakı "Sahibi" seçimi üçün bütün istifadəçilər
+    public function getUsers(): array
+    {
+        return R::getAll('SELECT id, username, role FROM users ORDER BY username');
+    }
+
+    // Seçilmiş istifadəçi bazada varmı (formadan saxta ID gəlməsin)
+    public function findUser(int $id): ?array
+    {
+        return $id ? (R::getRow('SELECT id, username FROM users WHERE id = ?', [$id]) ?: null) : null;
     }
 
     public function getAllAmenities(): array
@@ -144,7 +197,7 @@ class Campground extends Model
             $this->addError('image', 'Şəkil yükləyin və ya şəklin ünvanını yazın');
             return false;
         }
-        if (!str_starts_with($image, 'uploads/') && !filter_var($image, FILTER_VALIDATE_URL)) {
+        if (strpos($image, 'uploads/') !== 0 && !filter_var($image, FILTER_VALIDATE_URL)) {
             $this->addError('image', 'Şəklin ünvanı düzgün deyil (http://... olmalıdır)');
             return false;
         }
@@ -163,8 +216,13 @@ class Campground extends Model
     }
 
     // Yeni ($id = 0) və ya mövcud düşərgəni yadda saxlayır + imkanlarını yeniləyir. ID qaytarır
-    public function save(int $id, int $userId, array $amenityIds): int
+    // $status: yeni düşərgədə həmişə yazılır (standart — admin əlavə edirsə dərhal dərc olunur);
+    // redaktədə null — status dəyişmir, verilsə (məs. istifadəçi dəyişdirdi → 'pending') yenilənir
+    public function save(int $id, int $userId, array $amenityIds, ?string $status = null): int
     {
+        if ($status !== null && !isset(self::STATUSES[$status])) {
+            throw new \InvalidArgumentException("Naməlum status: {$status}");
+        }
         $a = $this->attributes;
         // Boş sahələr bazaya NULL kimi gedir
         $nullable = fn($v) => $v === '' ? null : $v;
@@ -179,14 +237,17 @@ class Campground extends Model
             if ($id) {
                 R::exec(
                     'UPDATE campgrounds SET title = ?, slug = ?, image = ?, price = ?, description = ?, location = ?,
-                            latitude = ?, longitude = ?, season_from = ?, season_to = ?, phone = ? WHERE id = ?',
-                    [...$data, $id]
+                            latitude = ?, longitude = ?, season_from = ?, season_to = ?, phone = ?, user_id = ? WHERE id = ?',
+                    [...$data, $userId, $id]
                 );
+                if ($status !== null) {
+                    R::exec('UPDATE campgrounds SET status = ? WHERE id = ?', [$status, $id]);
+                }
             } else {
                 R::exec(
                     'INSERT INTO campgrounds (title, slug, image, price, description, location, latitude, longitude,
-                            season_from, season_to, phone, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [...$data, $userId]
+                            season_from, season_to, phone, user_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [...$data, $userId, $status ?? 'approved']
                 );
                 $id = (int) R::getInsertID();
             }

@@ -2,6 +2,12 @@
 // Admin panelin şablonu: solda menyu, sağda səhifənin məzmunu
 $controller = $this->route['controller'];
 $pendingReviews = (int) \core\App::$app->getProperty('pending_reviews');
+$pendingCamps = (int) \core\App::$app->getProperty('pending_camps');
+// Menyuda sarı nişan: təsdiq gözləyənlərin sayı
+$pendingBadges = [
+    'Review' => [$pendingReviews],
+    'Campground' => [$pendingCamps],
+];
 
 // Menyu: controller adı => [ünvan, ikon, ad]
 $menu = [
@@ -55,8 +61,8 @@ $menu = [
                                 <li class="nav-item">
                                     <a class="nav-link d-flex align-items-center px-3 py-2 <?= $controller === $name ? 'active' : 'text-dark'; ?>" href="<?= $url; ?>">
                                         <i class="bi <?= $icon; ?> me-2"></i><?= $title; ?>
-                                        <?php if ($name === 'Review' && $pendingReviews): ?>
-                                            <span class="badge bg-warning text-dark ms-auto" title="Təsdiq gözləyən"><?= $pendingReviews; ?></span>
+                                        <?php if (!empty($pendingBadges[$name][0])): ?>
+                                            <span class="badge bg-warning text-dark ms-auto" title="Təsdiq gözləyən"><?= $pendingBadges[$name][0]; ?></span>
                                         <?php endif; ?>
                                     </a>
                                 </li>

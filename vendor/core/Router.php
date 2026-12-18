@@ -37,7 +37,7 @@ class Router
             // Ünvanı birinci "&" işarəsindən iki hissəyə bölürük
             $params = explode('&', $url, 2);
             // Birinci hissədə "=" yoxdursa, bu, yoldur (məs. "page/view")
-            if (false === str_contains($params[0], '=')) {
+            if (false === strpos($params[0], '=')) {
                 return rtrim($params[0], '/');
             }
         }

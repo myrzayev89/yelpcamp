@@ -13,12 +13,17 @@ class View
     // View faylının hazır HTML-i (şablonun içində göstərilir)
     public string $content = '';
 
-    public function __construct(
-        public $route,       // cari marşrut
-        public $layout = '', // şablonun adı
-        public $view = '',   // view faylının adı
-        public $meta = [],   // başlıq, təsvir, açar sözlər
-    ) {
+    public $route;       // cari marşrut
+    public $layout = ''; // şablonun adı
+    public $view = '';   // view faylının adı
+    public $meta = [];   // başlıq, təsvir, açar sözlər
+
+    public function __construct($route, $layout = '', $view = '', $meta = [])
+    {
+        $this->route = $route;
+        $this->layout = $layout;
+        $this->view = $view;
+        $this->meta = $meta;
         // Şablon söndürülməyibsə (false deyilsə) və adı verilməyibsə, standart şablonu götürürük
         if (false !== $this->layout) {
             $this->layout = $this->layout ?: LAYOUT;

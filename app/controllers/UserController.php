@@ -81,13 +81,14 @@ class UserController extends AppController
         redirect(PATH);
     }
 
-    // /user/cabinet — şəxsi kabinet: profil, şifrə, rəylərim
+    // /user/cabinet — şəxsi kabinet: profil, şifrə, düşərgələrim, rəylərim
     public function cabinetAction()
     {
         $user = $this->requireLogin();
         $reviews = $this->model->getReviews($user['id']);
+        $camps = (new \app\models\Camp())->getByUser((int) $user['id']);
         $this->setMeta('YelpCamp :: Kabinetim');
-        $this->set(compact('user', 'reviews'));
+        $this->set(compact('user', 'reviews', 'camps'));
     }
 
     // POST /user/profile — ad və email-i dəyişmək

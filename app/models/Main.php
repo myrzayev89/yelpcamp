@@ -16,14 +16,18 @@ class Main extends Model
         'rating' => 'rating_avg DESC, rating_count DESC, c.id DESC',
     ];
 
-    // Axtarış şərti: ad, yer və ya açıqlamada söz varsa. [SQL, parametrlər] qaytarır
+    // Axtarış şərti: yalnız admin təsdiqləmiş düşərgələr + ad, yer və ya açıqlamada söz varsa.
+    // [SQL, parametrlər] qaytarır
     protected function searchWhere(string $q): array
     {
         if ($q === '') {
-            return ['', []];
+            return ["WHERE c.status = 'approved'", []];
         }
         $like = '%' . addcslashes($q, '%_\\') . '%';
-        return ['WHERE c.title LIKE ? OR c.location LIKE ? OR c.description LIKE ?', [$like, $like, $like]];
+        return [
+            "WHERE c.status = 'approved' AND (c.title LIKE ? OR c.location LIKE ? OR c.description LIKE ?)",
+            [$like, $like, $like],
+        ];
     }
 
     // Axtarışa uyğun kampların sayı (səhifələmə üçün)

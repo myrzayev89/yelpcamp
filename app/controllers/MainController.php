@@ -46,6 +46,12 @@ class MainController extends AppController
         $user = auth_user();
         $userId = (int) ($user['id'] ?? 0);
 
+        // Təsdiqlənməmiş (gözləyən / rədd edilmiş) düşərgəni yalnız sahibi və admin görür
+        $isOwner = $userId && $userId === (int) $campground->user_id;
+        if ($campground->status !== 'approved' && !$isOwner && !is_admin()) {
+            throw new \Exception('Kamp tapılmadı', 404);
+        }
+
         // Səhifə üçün lazım olan əlavə məlumatlar
         $author    = $this->model->getAuthor((int) $campground->user_id);
         $reviews   = $this->model->getReviews((int) $campground->id, $userId);

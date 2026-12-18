@@ -2,12 +2,12 @@
 
 // Saytın giriş nöqtəsi: bütün sorğular bu fayldan başlayır
 
-// PHP versiyası 8-dən aşağıdırsa, işi dayandırırıq
+// PHP versiyası 7.4-dən aşağıdırsa, işi dayandırırıq
 
 use core\App;
 
-if (PHP_MAJOR_VERSION < 8) {
-    die('PHP versiyası 8 və ya daha yüksək olmalıdır');
+if (PHP_VERSION_ID < 70400) {
+    die('PHP versiyası 7.4 və ya daha yüksək olmalıdır');
 }
 
 // Əsas sabitləri (qovluq yolları və s.) və autoload-u qoşuruq

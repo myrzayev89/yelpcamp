@@ -43,9 +43,16 @@
                             </span>
                         </td>
                         <td><?= (int) $u['reviews_count']; ?></td>
-                        <td><?= (int) $u['camps_count']; ?></td>
+                        <td>
+                            <?php if ($u['camps_count']): ?>
+                                <a href="admin/campground?user_id=<?= (int) $u['id']; ?>" title="Düşərgələrinə bax"><?= (int) $u['camps_count']; ?></a>
+                            <?php else: ?>0<?php endif; ?>
+                        </td>
                         <td class="text-muted text-nowrap"><?= date('d.m.Y', strtotime($u['created_at'])); ?></td>
                         <td class="text-end text-nowrap">
+                            <a href="admin/campground/add?user_id=<?= (int) $u['id']; ?>" class="btn btn-sm btn-outline-success" title="Bu istifadəçinin adına düşərgə yarat">
+                                <i class="bi bi-plus-lg"></i> Düşərgə
+                            </a>
                             <?php if ((int) $u['id'] !== $me): ?>
                                 <form action="admin/user/role" method="post" class="d-inline">
                                     <?= csrf_field(); ?><input type="hidden" name="id" value="<?= (int) $u['id']; ?>">
