@@ -13,7 +13,8 @@ abstract class Controller
     // Səhifənin başlığı, təsviri və açar sözləri
     public array $meta = [];
     // Şablonun (layout) adı; false — şablonsuz göstər
-    public false|string $layout = '';
+    /** @var false|string */
+    public $layout = '';
     // View faylının adı (boşdursa action-un adı götürülür)
     public string $view = '';
     // Bu controller-in modeli
@@ -21,7 +22,13 @@ abstract class Controller
 
 
     // $route — Router-in tapdığı marşrut (controller, action, admin_prefix)
-    public function __construct(public $route = []) {}
+    // Cari marşrut (controller, action, admin_prefix)
+    public $route = [];
+
+    public function __construct($route = [])
+    {
+        $this->route = $route;
+    }
 
     // Controller-ə uyğun modeli tapıb yaradır (məs. MainController → app\models\Main)
     public function getModel()

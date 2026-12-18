@@ -26,5 +26,8 @@ class Db
         }
         // Bazanın strukturunu avtomatik dəyişməyi qadağan edirik
         R::freeze(true);
+        // MySQL-in vaxtını PHP ilə eyniləşdiririk, yoxsa NOW() başqa saat qurşağında yazar
+        // (məs. PHP Berlin, MySQL Bakı — time_ago() mənfi fərq alıb həmişə "indicə" deyirdi)
+        R::exec('SET time_zone = ?', [date('P')]);
     }
 }

@@ -2,6 +2,9 @@
 
 // Səhvlərin göstərilmə rejimi: 1 — inkişaf (səhvlər ətraflı görünür), 0 — işlək sayt
 define("DEBUG", true);
+
+// Saytın saat qurşağı: tarixlər bu vaxtla yazılır və göstərilir (MySQL qoşulması da bu vaxta keçirilir — bax Db.php)
+date_default_timezone_set('Asia/Baku');
 // Layihənin kök qovluğu
 define("ROOT", dirname(__DIR__));
 // İctimai qovluq (brauzerin gördüyü fayllar burdadır)

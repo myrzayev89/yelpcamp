@@ -6,9 +6,17 @@
  * @var array $amenities   bütün imkanlar
  * @var int[] $selected    seçilmiş imkanların ID-ləri
  * @var int $id            redaktədə düşərgənin ID-si, yenidə 0
+ * @var array $users       bütün istifadəçilər ("Sahibi" seçimi — yalnız admin paneldə)
+ * @var int $userId        seçilmiş sahib
+ *
+ * Bu forma istifadəçinin kabinetində də işlənir (app/views/camp/form.php):
+ * orada $base = 'camp', $backUrl = 'user/cabinet' verilir, $users yoxdur (sahib — özü)
  */
+$base = $base ?? 'admin/campground';
+$backUrl = $backUrl ?? 'admin/campground';
+$users = $users ?? [];
 $v = fn($name) => h((string) ($campground[$name] ?? ''));
-$action = $id ? "admin/campground/edit?id={$id}" : 'admin/campground/add';
+$action = $id ? "{$base}/edit?id={$id}" : "{$base}/add";
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="fw-bold mb-0"><?= $id ? 'Düşərgəni redaktə et' : 'Yeni düşərgə'; ?></h3>
@@ -16,7 +24,7 @@ $action = $id ? "admin/campground/edit?id={$id}" : 'admin/campground/add';
         <?php if ($id && !empty($campground['slug'])): ?>
             <a href="campground/<?= $v('slug'); ?>" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Saytda bax</a>
         <?php endif; ?>
-        <a href="admin/campground" class="btn btn-sm btn-outline-dark"><i class="bi bi-arrow-left me-1"></i>Siyahı</a>
+        <a href="<?= $backUrl; ?>" class="btn btn-sm btn-outline-dark"><i class="bi bi-arrow-left me-1"></i><?= $users ? 'Siyahı' : 'Kabinetim'; ?></a>
     </div>
 </div>
 
@@ -87,6 +95,23 @@ $action = $id ? "admin/campground/edit?id={$id}" : 'admin/campground/add';
         </div>
 
         <div class="col-xl-4">
+            <?php if ($users): ?>
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold small">Sahibi (istifadəçi) *</div>
+                <div class="card-body">
+                    <select name="user_id" class="form-select form-select-sm" required>
+                        <option value="">— seçin —</option>
+                        <?php foreach ($users as $u): ?>
+                            <option value="<?= (int) $u['id']; ?>" <?= (int) $u['id'] === $userId ? 'selected' : ''; ?>>
+                                <?= h($u['username']); ?><?= $u['role'] === 'admin' ? ' (admin)' : ''; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">Düşərgə bu istifadəçinin adına yazılır və onun panelində görünür.</div>
+                </div>
+            </div>
+            <?php endif; ?>
+
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white fw-semibold small">Şəkil *</div>
                 <div class="card-body">

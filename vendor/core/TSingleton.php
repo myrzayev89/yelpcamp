@@ -12,7 +12,8 @@ trait TSingleton
     private function __construct(){}
 
     // Obyekti qaytarır; hələ yoxdursa, əvvəlcə yaradır
-    public static function getInstance(): static
+    /** @return static */
+    public static function getInstance()
     {
         return static::$instance ?? static::$instance = new static();
     }

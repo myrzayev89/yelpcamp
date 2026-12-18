@@ -41,10 +41,11 @@ class Review extends Model
         return !$this->errors;
     }
 
-    // Kampın slug-ı (geri yönləndirmək üçün); kamp yoxdursa null
+    // Kampın slug-ı (geri yönləndirmək üçün); kamp yoxdursa və ya hələ təsdiqlənməyibsə null
+    // (təsdiqlənməmiş düşərgəyə rəy yazmaq olmaz)
     public function campSlug(int $campId): ?string
     {
-        return R::getCell('SELECT slug FROM campgrounds WHERE id = ?', [$campId]) ?: null;
+        return R::getCell("SELECT slug FROM campgrounds WHERE id = ? AND status = 'approved'", [$campId]) ?: null;
     }
 
     // Yeni rəy — status "pending" (admin təsdiqləyənə qədər başqaları görmür)

@@ -2,11 +2,12 @@
 
 /**
  * Admin panelin əsas səhifəsi
- * @var array $stats    ['camps', 'users', 'pending', 'approved']
+ * @var array $stats    ['camps', 'pending_camps', 'users', 'pending', 'approved']
  * @var array $pending  son gözləyən rəylər
  */
 $cards = [
     ['Düşərgələr', $stats['camps'], 'bi-tree', 'success', 'admin/campground'],
+    ['Gözləyən düşərgələr', $stats['pending_camps'], 'bi-hourglass', 'warning', 'admin/campground?status=pending'],
     ['İstifadəçilər', $stats['users'], 'bi-people', 'primary', 'admin/user'],
     ['Gözləyən rəylər', $stats['pending'], 'bi-hourglass-split', 'warning', 'admin/review?status=pending'],
     ['Dərc olunmuş rəylər', $stats['approved'], 'bi-chat-left-text', 'danger', 'admin/review?status=approved'],
@@ -16,7 +17,7 @@ $cards = [
 
 <div class="row g-3 mb-4">
     <?php foreach ($cards as [$title, $value, $icon, $color, $url]): ?>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl">
             <a href="<?= $url; ?>" class="text-decoration-none">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body d-flex align-items-center">

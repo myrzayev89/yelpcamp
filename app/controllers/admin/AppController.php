@@ -12,7 +12,8 @@ use RedBeanPHP\R;
 class AppController extends Controller
 {
     // Admin panelin öz şablonu (app/views/layouts/admin.php)
-    public false|string $layout = 'admin';
+    /** @var false|string */
+    public $layout = 'admin';
 
     public function __construct($route = [])
     {
@@ -32,6 +33,8 @@ class AppController extends Controller
         // Menyudakı "Rəylər" yanında gözləyən rəylərin sayı
         Db::getInstance();
         App::$app->setProperty('pending_reviews', (int) R::count('reviews', "status = 'pending'"));
+        // "Düşərgələr" yanında təsdiq gözləyən düşərgələrin sayı
+        App::$app->setProperty('pending_camps', (int) R::count('campgrounds', "status = 'pending'"));
     }
 
     // POST + CSRF yoxlaması (silmə, təsdiq kimi dəyişikliklər yalnız formadan)

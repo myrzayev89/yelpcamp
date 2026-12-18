@@ -34,6 +34,20 @@
                     <span class="text-dark"><?= $rating['count']; ?> Rəy</span>
                 </div>
 
+                <!-- Təsdiqlənməmiş düşərgə: bu səhifəni yalnız sahibi və admin görür -->
+                <?php if ($campground->status === 'pending'): ?>
+                    <div class="alert alert-warning small py-2"><i class="bi bi-hourglass-split me-1"></i>Bu düşərgə admin təsdiqini gözləyir — hələ saytda başqalarına görünmür.</div>
+                <?php elseif ($campground->status === 'rejected'): ?>
+                    <div class="alert alert-secondary small py-2"><i class="bi bi-x-circle me-1"></i>Bu düşərgə admin tərəfindən rədd edilib — saytda görünmür. Düzəliş edib yenidən göndərə bilərsiniz.</div>
+                <?php endif; ?>
+
+                <!-- Düşərgənin sahibi öz düşərgəsini buradan redaktə edə bilər -->
+                <?php if ($user && (int) $user['id'] === (int) $campground->user_id): ?>
+                    <a href="camp/edit?id=<?= (int) $campground->id; ?>" class="btn btn-sm btn-outline-primary mb-3">
+                        <i class="bi bi-pencil me-1"></i>Düşərgəmi redaktə et
+                    </a>
+                <?php endif; ?>
+
                 <!-- Açıqlama (nl2br — mətndəki yeni sətirləri saxlayır) -->
                 <p class="card-text text-secondary mb-4">
                     <?= nl2br(h($campground->description)); ?>
@@ -54,7 +68,9 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Rəylər</span>
                 <!-- Rəy yaz: giriş edibsə rəy pəncərəsi, etməyibsə giriş pəncərəsi açılır -->
-                <?php if (!$user): ?>
+                <?php if ($campground->status !== 'approved'): ?>
+                    <span class="small text-muted">Təsdiqdən sonra rəy yazmaq olar</span>
+                <?php elseif (!$user): ?>
                     <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#loginModal">Rəy yaz</button>
                 <?php elseif (!$hasReview): ?>
                     <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#reviewModal">Rəy yaz</button>

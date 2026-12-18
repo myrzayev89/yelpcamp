@@ -12,6 +12,7 @@ class Main extends Model
     {
         return [
             'camps' => (int) R::count('campgrounds'),
+            'pending_camps' => (int) R::count('campgrounds', "status = 'pending'"),
             'users' => (int) R::count('users'),
             'pending' => (int) R::count('reviews', "status = 'pending'"),
             'approved' => (int) R::count('reviews', "status = 'approved'"),

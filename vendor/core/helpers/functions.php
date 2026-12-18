@@ -1,6 +1,6 @@
 <?php
 
-function debug(mixed $data, $die = false): void
+function debug($data, $die = false): void
 {
     echo '<pre>' . print_r($data, true) . '</pre>';
     if ($die) return; 
@@ -67,7 +67,7 @@ function stars($rating): string
 // ---------- Yönləndirmə, bildirişlər, giriş ----------
 
 // Başqa ünvana yönləndirir. $url verilməyibsə — gəldiyi səhifəyə (yoxdursa əsas səhifəyə)
-function redirect(string $url = ''): never
+function redirect(string $url = ''): void
 {
     if ($url === '') {
         $url = $_SERVER['HTTP_REFERER'] ?? PATH;
@@ -86,7 +86,7 @@ function is_post(): bool
 }
 
 // Bir dəfəlik bildiriş yazır ($type: success, danger, warning, info) — növbəti səhifədə göstərilir
-function flash(string $type, string|array $message): void
+function flash(string $type, $message): void
 {
     foreach ((array) $message as $m) {
         $_SESSION['flash'][] = ['type' => $type, 'message' => $m];

@@ -10,11 +10,15 @@ class Pagination
     // Cari səhifə (1-dən başlayır)
     public int $currentPage;
 
-    public function __construct(
-        public int $total,    // cəmi yazı sayı
-        public int $perPage,  // bir səhifədə neçə yazı
-        int $page = 1,        // ünvandakı ?page=
-    ) {
+    // Cəmi yazı sayı
+    public int $total;
+    // Bir səhifədə neçə yazı
+    public int $perPage;
+
+    // $page — ünvandakı ?page=
+    public function __construct(int $total, int $perPage, int $page = 1)
+    {
+        $this->total = $total;
         $this->perPage = max(1, $perPage);
         $this->countPages = max(1, (int) ceil($total / $this->perPage));
         // Səhifə nömrəsi 1 ilə son səhifə arasında olmalıdır
@@ -33,7 +37,7 @@ class Pagination
         $params = $_GET;
         // .htaccess ünvanın yolunu da GET-ə yazır (məs. "campground/slug") — onu atırıq
         foreach ($params as $k => $v) {
-            if ($v === '' && str_contains($k, '/')) unset($params[$k]);
+            if ($v === '' && strpos($k, '/') !== false) unset($params[$k]);
         }
         unset($params['page']);
         if ($page > 1) $params['page'] = $page;
